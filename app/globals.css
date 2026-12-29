@@ -198,19 +198,18 @@ textarea {
 
 .alert-banner {
   border: 1px solid var(--border);
-  border-left-width: 4px;
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
   background: var(--surface);
 }
 
 .alert-banner--danger {
-  border-left-color: var(--danger);
+  border-color: var(--danger);
   background: var(--danger-surface);
 }
 
 .alert-banner--warning {
-  border-left-color: var(--warning);
+  border-color: var(--warning);
   background: var(--warning-surface);
 }
 

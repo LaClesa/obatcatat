@@ -21,7 +21,9 @@ export default function DashboardPage() {
   const jumlahKedaluwarsa = statuses.filter((s) => s.kedaluwarsa).length;
   const jumlahStokKritis = statuses.filter((s) => s.stokKritis && !s.kedaluwarsa).length;
   const jumlahHampirKedaluwarsa = statuses.filter((s) => s.hampirKedaluwarsa && !s.kedaluwarsa).length;
-  const jumlahAman = statuses.length - jumlahKedaluwarsa - jumlahStokKritis - jumlahHampirKedaluwarsa;
+  // A medicine can be both low on stock and near expiry, so "safe" is counted
+  // directly rather than by subtracting the other rows.
+  const jumlahAman = statuses.filter((s) => !s.kedaluwarsa && !s.stokKritis && !s.hampirKedaluwarsa).length;
 
   return (
     <div>

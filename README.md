@@ -1,5 +1,7 @@
 # obatcatat
 
+![obatcatat](docs/screenshot.png)
+
 Pencatatan kartu stok dan LPLPO digital untuk apotek puskesmas.
 
 ## Masalah
