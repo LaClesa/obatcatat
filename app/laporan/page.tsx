@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { AlertTriangle, Search, Inbox } from "lucide-react";
 import { listObat } from "../../src/lib/repositories/obat.repository";
 import { listTransaksiByObatId } from "../../src/lib/repositories/transaksi.repository";
 import { computeLaporanLPLPO, type ObatTransaksi } from "../../src/lib/lplpo";
@@ -32,63 +32,6 @@ function pickDateParam(value: string | string[] | undefined, fallback: string): 
   return fallback;
 }
 
-const styles: Record<string, CSSProperties> = {
-  page: { padding: "24px", maxWidth: "1100px", margin: "0 auto", width: "100%", display: "flex", flexDirection: "column", gap: "16px" },
-  title: { fontFamily: "var(--font-plus-jakarta-sans)", fontSize: "24px", fontWeight: 700, color: "#122534", margin: 0 },
-  subtitle: { fontFamily: "var(--font-noto-sans)", fontSize: "14px", color: "#4C6271", margin: 0 },
-  filterForm: { display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "flex-end" },
-  filterField: { display: "flex", flexDirection: "column", gap: "6px" },
-  filterLabel: { fontFamily: "var(--font-noto-sans)", fontSize: "13px", fontWeight: 600, color: "#122534" },
-  input: {
-    padding: "10px 12px",
-    border: "1px solid #CFDAE1",
-    borderRadius: "4px",
-    fontFamily: "var(--font-noto-sans)",
-    fontSize: "14px",
-    color: "#122534",
-    background: "#FFFFFF",
-  },
-  primaryButton: {
-    background: "#1B4E78",
-    color: "#FFFFFF",
-    border: "none",
-    borderRadius: "4px",
-    padding: "10px 16px",
-    fontFamily: "var(--font-plus-jakarta-sans)",
-    fontWeight: 600,
-    fontSize: "14px",
-    cursor: "pointer",
-  },
-  errorBanner: { background: "#FEE4E2", border: "1px solid #FDA29B", color: "#B42318", padding: "12px 16px", borderRadius: "4px", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  card: { background: "#FFFFFF", border: "1px solid #CFDAE1", borderRadius: "4px", padding: "20px" },
-  periodeLabel: { fontFamily: "var(--font-noto-sans)", fontSize: "13px", color: "#4C6271", margin: "0 0 12px" },
-  table: { width: "100%", borderCollapse: "collapse", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  th: {
-    textAlign: "left",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  thRight: {
-    textAlign: "right",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  td: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534" },
-  tdRight: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534", textAlign: "right" },
-  mono: { fontFamily: "var(--font-jetbrains-mono)" },
-  emptyCell: { textAlign: "center", padding: "24px 12px", color: "#4C6271", fontFamily: "var(--font-noto-sans)" },
-};
-
 export default function LaporanPage({
   searchParams,
 }: {
@@ -113,62 +56,124 @@ export default function LaporanPage({
   }
 
   return (
-    <div style={styles.page}>
-      <div>
-        <h1 style={styles.title}>Laporan LPLPO</h1>
-        <p style={styles.subtitle}>Rekapitulasi pemakaian dan lembar permintaan obat periodik untuk Dinas Kesehatan</p>
-      </div>
+    <div>
+      <header style={{ marginBottom: "var(--space-3)" }}>
+        <h1>Laporan LPLPO</h1>
+        <p className="form-hint">
+          Rekapitulasi pemakaian dan lembar permintaan obat periodik untuk Dinas Kesehatan
+        </p>
+      </header>
 
-      <form action="/laporan" method="GET" style={styles.filterForm}>
-        <label style={styles.filterField}>
-          <span style={styles.filterLabel}>Periode Mulai</span>
-          <input type="date" name="periodeMulai" defaultValue={periodeMulai} style={styles.input} />
-        </label>
-        <label style={styles.filterField}>
-          <span style={styles.filterLabel}>Periode Selesai</span>
-          <input type="date" name="periodeSelesai" defaultValue={periodeSelesai} style={styles.input} />
-        </label>
-        <button type="submit" style={styles.primaryButton}>
+      <form
+        action="/laporan"
+        method="GET"
+        style={{
+          display: "flex",
+          gap: "var(--space-2)",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          marginBottom: "var(--space-3)",
+        }}
+      >
+        <div className="form-field">
+          <label htmlFor="periodeMulai">Periode Mulai</label>
+          <input type="date" id="periodeMulai" name="periodeMulai" defaultValue={periodeMulai} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="periodeSelesai">Periode Selesai</label>
+          <input type="date" id="periodeSelesai" name="periodeSelesai" defaultValue={periodeSelesai} />
+        </div>
+        <button type="submit" className="btn">
+          <Search size={16} aria-hidden="true" />
           Tampilkan
         </button>
       </form>
 
       {error ? (
-        <div style={styles.errorBanner}>{error}</div>
+        <section className="alert-banner alert-banner--danger" role="alert">
+          <h2 className="alert-banner__title">
+            <AlertTriangle size={18} aria-hidden="true" />
+            Gagal Menyusun Laporan
+          </h2>
+          <p className="alert-banner__summary">{error}</p>
+        </section>
       ) : (
-        <section style={styles.card}>
-          <p style={styles.periodeLabel}>
-            Periode {formatTanggal(periodeMulai)} &ndash; {formatTanggal(periodeSelesai)}
-          </p>
-          <table style={styles.table}>
+        <section
+          style={{
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius)",
+            padding: "var(--space-3)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              flexWrap: "wrap",
+              gap: "var(--space-1)",
+              marginBottom: "var(--space-2)",
+            }}
+          >
+            <p className="form-hint" style={{ margin: 0 }}>
+              Periode {formatTanggal(periodeMulai)} &ndash; {formatTanggal(periodeSelesai)}
+            </p>
+            <p className="form-hint" style={{ margin: 0 }}>
+              {laporan?.items.length ?? 0} obat
+            </p>
+          </div>
+
+          <table className="register-table">
             <thead>
               <tr>
-                <th style={styles.th}>Kode Obat</th>
-                <th style={styles.th}>Nama Obat</th>
-                <th style={styles.th}>Satuan</th>
-                <th style={styles.thRight}>Saldo Awal</th>
-                <th style={styles.thRight}>Jumlah Masuk</th>
-                <th style={styles.thRight}>Jumlah Keluar</th>
-                <th style={styles.thRight}>Saldo Akhir</th>
+                <th>Kode Obat</th>
+                <th>Nama Obat</th>
+                <th>Satuan</th>
+                <th style={{ textAlign: "right" }}>Saldo Awal</th>
+                <th style={{ textAlign: "right" }}>Jumlah Masuk</th>
+                <th style={{ textAlign: "right" }}>Jumlah Keluar</th>
+                <th style={{ textAlign: "right" }}>Saldo Akhir</th>
               </tr>
             </thead>
             <tbody>
               {laporan && laporan.items.length > 0 ? (
                 laporan.items.map((item) => (
                   <tr key={item.obatId}>
-                    <td style={{ ...styles.td, ...styles.mono }}>{item.kodeObat}</td>
-                    <td style={styles.td}>{item.namaObat}</td>
-                    <td style={styles.td}>{item.satuan}</td>
-                    <td style={{ ...styles.tdRight, ...styles.mono }}>{item.saldoAwal}</td>
-                    <td style={{ ...styles.tdRight, ...styles.mono }}>{item.jumlahMasuk}</td>
-                    <td style={{ ...styles.tdRight, ...styles.mono }}>{item.jumlahKeluar}</td>
-                    <td style={{ ...styles.tdRight, ...styles.mono }}>{item.saldoAkhir}</td>
+                    <td className="mono">{item.kodeObat}</td>
+                    <td>{item.namaObat}</td>
+                    <td>{item.satuan}</td>
+                    <td className="mono" style={{ textAlign: "right" }}>
+                      {item.saldoAwal}
+                    </td>
+                    <td className="mono" style={{ textAlign: "right" }}>
+                      {item.jumlahMasuk}
+                    </td>
+                    <td className="mono" style={{ textAlign: "right" }}>
+                      {item.jumlahKeluar}
+                    </td>
+                    <td className="mono" style={{ textAlign: "right" }}>
+                      {item.saldoAkhir}
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} style={styles.emptyCell}>
-                    Belum ada data obat untuk periode ini.
+                  <td
+                    colSpan={7}
+                    style={{ textAlign: "center", padding: "var(--space-4) var(--space-2)", color: "var(--muted)" }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "var(--space-1)",
+                      }}
+                    >
+                      <Inbox size={24} aria-hidden="true" />
+                      Belum ada data obat untuk periode ini.
+                    </div>
                   </td>
                 </tr>
               )}

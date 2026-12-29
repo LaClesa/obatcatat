@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { Plus, AlertTriangle, PackageX, Clock, CheckCircle2, Inbox } from "lucide-react";
 import AlertBanner from "../../../components/AlertBanner";
 import { getObatById } from "../../../../src/lib/repositories/obat.repository";
 import { listTransaksiByObatId } from "../../../../src/lib/repositories/transaksi.repository";
@@ -23,84 +23,27 @@ function parseId(raw: string): number {
   return id;
 }
 
-function statusBadge(status: StockStatus): { label: string; color: string; background: string; border: string } {
+function statusPresentation(status: StockStatus): {
+  label: string;
+  variant: "danger" | "warning" | "success";
+  Icon: typeof AlertTriangle;
+} {
   if (status.kedaluwarsa) {
-    return { label: "Kedaluwarsa", color: "#B42318", background: "#FEE4E2", border: "#FDA29B" };
+    return { label: "Kedaluwarsa", variant: "danger", Icon: AlertTriangle };
   }
   if (status.stokKritis) {
-    return { label: "Stok Kritis", color: "#B54708", background: "#FFFAEB", border: "#FEC84B" };
+    return { label: "Stok Kritis", variant: "danger", Icon: PackageX };
   }
   if (status.hampirKedaluwarsa) {
-    return { label: "Hampir Kedaluwarsa", color: "#854D0E", background: "#FEFBE8", border: "#FDE272" };
+    return { label: "Hampir Kedaluwarsa", variant: "warning", Icon: Clock };
   }
-  return { label: "Aman", color: "#067647", background: "#ECFDF3", border: "#ABEFC6" };
+  return { label: "Aman", variant: "success", Icon: CheckCircle2 };
 }
 
-const styles: Record<string, CSSProperties> = {
-  page: { padding: "24px", maxWidth: "1100px", margin: "0 auto", width: "100%", display: "flex", flexDirection: "column", gap: "16px" },
-  headerRow: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" },
-  titleGroup: { display: "flex", flexDirection: "column", gap: "6px" },
-  title: { fontFamily: "var(--font-plus-jakarta-sans)", fontSize: "24px", fontWeight: 700, color: "#122534", margin: 0 },
-  subtitle: { fontFamily: "var(--font-noto-sans)", fontSize: "14px", color: "#4C6271", margin: 0 },
-  badge: {
-    display: "inline-block",
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "12px",
-    fontWeight: 600,
-    fontFamily: "var(--font-noto-sans)",
-    width: "fit-content",
-  },
-  primaryButton: {
-    background: "#1B4E78",
-    color: "#FFFFFF",
-    border: "none",
-    borderRadius: "4px",
-    padding: "10px 16px",
-    fontFamily: "var(--font-plus-jakarta-sans)",
-    fontWeight: 600,
-    fontSize: "14px",
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-  },
-  card: { background: "#FFFFFF", border: "1px solid #CFDAE1", borderRadius: "4px", padding: "20px" },
-  detailGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "16px 24px", margin: 0 },
-  detailItem: { display: "flex", flexDirection: "column", gap: "4px" },
-  detailLabel: {
-    margin: 0,
-    fontSize: "12px",
-    color: "#4C6271",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-    fontFamily: "var(--font-noto-sans)",
-  },
-  detailValue: { margin: 0, fontSize: "15px", color: "#122534", fontFamily: "var(--font-noto-sans)", fontWeight: 600 },
-  mono: { fontFamily: "var(--font-jetbrains-mono)" },
-  tableCard: { background: "#FFFFFF", border: "1px solid #CFDAE1", borderRadius: "4px", overflow: "hidden" },
-  table: { width: "100%", borderCollapse: "collapse", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  th: {
-    textAlign: "left",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  thRight: {
-    textAlign: "right",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  td: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534" },
-  tdRight: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534", textAlign: "right" },
-  emptyCell: { textAlign: "center", padding: "24px 12px", color: "#4C6271", fontFamily: "var(--font-noto-sans)" },
+const labelStyle: React.CSSProperties = {
+  margin: "0 0 var(--space-1)",
+  textTransform: "uppercase",
+  letterSpacing: "0.02em",
 };
 
 export default function KartuStokPage({ params }: { params: { id: string } }) {
@@ -115,107 +58,194 @@ export default function KartuStokPage({ params }: { params: { id: string } }) {
     nearExpiryDays: env.nearExpiryDays,
     stokKritisRatio: env.stokKritisRatio,
   });
-  const badge = statusBadge(status);
+  const pill = statusPresentation(status);
 
   return (
-    <div style={styles.page}>
-      <div style={styles.headerRow}>
-        <div style={styles.titleGroup}>
-          <h1 style={styles.title}>Kartu Stok</h1>
-          <p style={styles.subtitle}>{obat.namaObat}</p>
-          <span
-            style={{
-              ...styles.badge,
-              color: badge.color,
-              background: badge.background,
-              border: `1px solid ${badge.border}`,
-            }}
-          >
-            {badge.label}
-          </span>
+    <div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          flexWrap: "wrap",
+          gap: "var(--space-2)",
+          marginBottom: "var(--space-3)",
+        }}
+      >
+        <div>
+          <h1>Kartu Stok</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+            <p className="form-hint" style={{ margin: 0 }}>
+              {obat.namaObat}
+            </p>
+            <span className={`status-pill status-pill--${pill.variant}`} style={{ marginLeft: 0 }}>
+              <pill.Icon size={14} aria-hidden="true" />
+              {pill.label}
+            </span>
+          </div>
         </div>
-        <Link href={`/obat/${obat.id}/transaksi/baru`} style={styles.primaryButton}>
-          + Catat Transaksi
+        <Link href={`/obat/${obat.id}/transaksi/baru`} className="btn">
+          <Plus size={16} aria-hidden="true" />
+          Catat Transaksi
         </Link>
       </div>
 
       <AlertBanner statuses={[status]} />
 
-      <section style={styles.card}>
-        <dl style={styles.detailGrid}>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Nama Obat</dt>
-            <dd style={styles.detailValue}>{obat.namaObat}</dd>
+      <section
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+          padding: "var(--space-3)",
+          marginBottom: "var(--space-3)",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "var(--space-4)",
+          alignItems: "flex-end",
+        }}
+      >
+        <div>
+          <p className="form-hint" style={labelStyle}>
+            Sisa Stok Saat Ini
+          </p>
+          <p className="mono" style={{ margin: 0, fontSize: "var(--text-xl)", fontWeight: 700, color: "var(--text)" }}>
+            {obat.sisaStok}{" "}
+            <span style={{ fontSize: "var(--text-sm)", color: "var(--muted)", fontWeight: 500 }}>{obat.satuan}</span>
+          </p>
+        </div>
+        <div>
+          <p className="form-hint" style={labelStyle}>
+            Stok Minimum
+          </p>
+          <p className="mono" style={{ margin: 0, fontSize: "var(--text-md)", color: "var(--muted)" }}>
+            {obat.stokMinimum} {obat.satuan}
+          </p>
+        </div>
+      </section>
+
+      <section
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+          padding: "var(--space-3)",
+          marginBottom: "var(--space-3)",
+        }}
+      >
+        <dl
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: "var(--space-2) var(--space-3)",
+            margin: 0,
+          }}
+        >
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              Nama Obat
+            </dt>
+            <dd style={{ margin: 0, fontWeight: 600 }}>{obat.namaObat}</dd>
           </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Kode Obat</dt>
-            <dd style={{ ...styles.detailValue, ...styles.mono }}>{obat.kodeObat}</dd>
-          </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Satuan</dt>
-            <dd style={styles.detailValue}>{obat.satuan}</dd>
-          </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Satuan Kemasan</dt>
-            <dd style={styles.detailValue}>{obat.satuanKemasan}</dd>
-          </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>No. Batch</dt>
-            <dd style={{ ...styles.detailValue, ...styles.mono }}>{obat.batch}</dd>
-          </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Tanggal Kedaluwarsa</dt>
-            <dd style={{ ...styles.detailValue, ...styles.mono }}>{formatTanggal(obat.tanggalKedaluwarsa)}</dd>
-          </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Stok Minimum</dt>
-            <dd style={{ ...styles.detailValue, ...styles.mono }}>
-              {obat.stokMinimum} {obat.satuan}
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              Kode Obat
+            </dt>
+            <dd className="mono" style={{ margin: 0, fontWeight: 600 }}>
+              {obat.kodeObat}
             </dd>
           </div>
-          <div style={styles.detailItem}>
-            <dt style={styles.detailLabel}>Sisa Stok Saat Ini</dt>
-            <dd style={{ ...styles.detailValue, ...styles.mono }}>
-              {obat.sisaStok} {obat.satuan}
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              Satuan
+            </dt>
+            <dd style={{ margin: 0, fontWeight: 600 }}>{obat.satuan}</dd>
+          </div>
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              Satuan Kemasan
+            </dt>
+            <dd style={{ margin: 0, fontWeight: 600 }}>{obat.satuanKemasan}</dd>
+          </div>
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              No. Batch
+            </dt>
+            <dd className="mono" style={{ margin: 0, fontWeight: 600 }}>
+              {obat.batch}
+            </dd>
+          </div>
+          <div>
+            <dt className="form-hint" style={labelStyle}>
+              Tanggal Kedaluwarsa
+            </dt>
+            <dd className="mono" style={{ margin: 0, fontWeight: 600 }}>
+              {formatTanggal(obat.tanggalKedaluwarsa)}
             </dd>
           </div>
         </dl>
       </section>
 
-      <section style={styles.tableCard}>
-        <table style={styles.table}>
-          <thead>
-            <tr>
-              <th style={styles.th}>Tanggal</th>
-              <th style={styles.th}>Keterangan</th>
-              <th style={styles.thRight}>Jumlah Masuk</th>
-              <th style={styles.thRight}>Jumlah Keluar</th>
-              <th style={styles.thRight}>Sisa Stok</th>
-              <th style={styles.th}>Paraf</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transaksi.length === 0 ? (
-              <tr>
-                <td colSpan={6} style={styles.emptyCell}>
-                  Belum ada transaksi tercatat.
-                </td>
-              </tr>
-            ) : (
-              transaksi.map((item) => (
-                <tr key={item.id}>
-                  <td style={{ ...styles.td, ...styles.mono }}>{formatTanggal(item.tanggal)}</td>
-                  <td style={styles.td}>{item.keterangan}</td>
-                  <td style={{ ...styles.tdRight, ...styles.mono }}>{item.jumlahMasuk > 0 ? item.jumlahMasuk : "-"}</td>
-                  <td style={{ ...styles.tdRight, ...styles.mono }}>{item.jumlahKeluar > 0 ? item.jumlahKeluar : "-"}</td>
-                  <td style={{ ...styles.tdRight, ...styles.mono }}>{item.sisaStok}</td>
-                  <td style={styles.td}>{item.paraf}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <section
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          marginBottom: "var(--space-1)",
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: "var(--text-md)" }}>Riwayat Transaksi</h2>
+        <p className="form-hint" style={{ margin: 0 }}>
+          {transaksi.length} transaksi
+        </p>
       </section>
+
+      <table className="register-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Keterangan</th>
+            <th style={{ textAlign: "right" }}>Jumlah Masuk</th>
+            <th style={{ textAlign: "right" }}>Jumlah Keluar</th>
+            <th style={{ textAlign: "right" }}>Sisa Stok</th>
+            <th>Paraf</th>
+          </tr>
+        </thead>
+        <tbody>
+          {transaksi.length === 0 ? (
+            <tr>
+              <td
+                colSpan={6}
+                style={{ textAlign: "center", padding: "var(--space-4) var(--space-2)", color: "var(--muted)" }}
+              >
+                <div
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-1)" }}
+                >
+                  <Inbox size={24} aria-hidden="true" />
+                  Belum ada transaksi tercatat.
+                </div>
+              </td>
+            </tr>
+          ) : (
+            transaksi.map((item) => (
+              <tr key={item.id}>
+                <td className="mono">{formatTanggal(item.tanggal)}</td>
+                <td>{item.keterangan}</td>
+                <td className="mono" style={{ textAlign: "right" }}>
+                  {item.jumlahMasuk > 0 ? item.jumlahMasuk : "-"}
+                </td>
+                <td className="mono" style={{ textAlign: "right" }}>
+                  {item.jumlahKeluar > 0 ? item.jumlahKeluar : "-"}
+                </td>
+                <td className="mono" style={{ textAlign: "right" }}>
+                  {item.sisaStok}
+                </td>
+                <td>{item.paraf}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }

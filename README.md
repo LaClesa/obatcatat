@@ -40,7 +40,7 @@ Sesuaikan isi `.env` bila perlu (lokasi file database, ambang hari hampir kedalu
 npm run migrate
 ```
 
-Perintah ini membuat file SQLite lokal (sesuai `DB_PATH` di `.env`), menjalankan skema, dan mengisi beberapa contoh data obat bila database masih kosong.
+Perintah ini membuat file SQLite lokal (sesuai `DB_PATH` di `.env`), menjalankan skema, dan mengisi beberapa contoh data obat bila database masih kosong. Aplikasi juga mengisi contoh data yang sama saat pertama dibuka dengan database kosong, agar layar tidak kosong. Untuk memulai tanpa contoh data, isi `DEMO_DATA=off` di `.env`.
 
 ### Menjalankan server pengembangan
 

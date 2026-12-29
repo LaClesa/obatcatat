@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, CloudOff, Save } from "lucide-react";
 import type { Obat } from "../../../../../src/lib/types";
 
 function todayIso(): string {
@@ -12,45 +13,6 @@ function todayIso(): string {
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-
-const styles: Record<string, CSSProperties> = {
-  page: { padding: "24px", maxWidth: "560px", margin: "0 auto", width: "100%", display: "flex", flexDirection: "column", gap: "16px" },
-  headerRow: { display: "flex", flexDirection: "column", gap: "4px" },
-  title: { fontFamily: "var(--font-plus-jakarta-sans)", fontSize: "22px", fontWeight: 700, color: "#122534", margin: 0 },
-  subtitle: { fontFamily: "var(--font-noto-sans)", fontSize: "14px", color: "#4C6271", margin: 0 },
-  mono: { fontFamily: "var(--font-jetbrains-mono)" },
-  card: { background: "#FFFFFF", border: "1px solid #CFDAE1", borderRadius: "4px", padding: "20px", display: "flex", flexDirection: "column", gap: "16px" },
-  field: { display: "flex", flexDirection: "column", gap: "6px" },
-  label: { fontFamily: "var(--font-noto-sans)", fontSize: "13px", fontWeight: 600, color: "#122534" },
-  input: {
-    padding: "12px",
-    border: "1px solid #CFDAE1",
-    borderRadius: "4px",
-    fontFamily: "var(--font-noto-sans)",
-    fontSize: "15px",
-    color: "#122534",
-    width: "100%",
-    boxSizing: "border-box",
-    background: "#FFFFFF",
-  },
-  row: { display: "flex", gap: "12px" },
-  primaryButton: {
-    background: "#1B4E78",
-    color: "#FFFFFF",
-    border: "none",
-    borderRadius: "4px",
-    padding: "14px 16px",
-    fontFamily: "var(--font-plus-jakarta-sans)",
-    fontWeight: 600,
-    fontSize: "15px",
-    cursor: "pointer",
-    width: "100%",
-  },
-  cancelLink: { color: "#4C6271", fontFamily: "var(--font-noto-sans)", fontSize: "14px", textAlign: "center", textDecoration: "underline" },
-  errorBanner: { background: "#FEE4E2", border: "1px solid #FDA29B", color: "#B42318", padding: "12px 16px", borderRadius: "4px", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  successBanner: { background: "#ECFDF3", border: "1px solid #ABEFC6", color: "#067647", padding: "12px 16px", borderRadius: "4px", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  infoBanner: { background: "#FFFAEB", border: "1px solid #FEC84B", color: "#B54708", padding: "12px 16px", borderRadius: "4px", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-};
 
 export default function TransaksiBaruPage({ params }: { params: { id: string } }) {
   const router = useRouter();
@@ -161,59 +123,85 @@ export default function TransaksiBaruPage({ params }: { params: { id: string } }
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.headerRow}>
-        <h1 style={styles.title}>Catat Transaksi</h1>
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      <div>
+        <h1>Catat Transaksi</h1>
         {obat ? (
-          <p style={styles.subtitle}>
-            {obat.namaObat} <span style={styles.mono}>&middot; {obat.kodeObat}</span> &middot; Sisa saat ini {obat.sisaStok}{" "}
-            {obat.satuan}
+          <p style={{ color: "var(--muted)", fontSize: "var(--text-xs)", margin: "var(--space-1) 0 0" }}>
+            {obat.namaObat} <span className="mono">&middot; {obat.kodeObat}</span> &middot; Sisa saat ini{" "}
+            <span className="mono">{obat.sisaStok}</span> {obat.satuan}
           </p>
         ) : loadError ? (
-          <p style={styles.subtitle}>{loadError}</p>
+          <p style={{ color: "var(--muted)", fontSize: "var(--text-xs)", margin: "var(--space-1) 0 0" }}>{loadError}</p>
         ) : (
-          <p style={styles.subtitle}>Memuat data obat&hellip;</p>
+          <p style={{ color: "var(--muted)", fontSize: "var(--text-xs)", margin: "var(--space-1) 0 0" }}>
+            Memuat data obat&hellip;
+          </p>
         )}
       </div>
 
-      {error ? <div style={styles.errorBanner}>{error}</div> : null}
-      {feedback ? (
-        <div style={feedback.tone === "success" ? styles.successBanner : styles.infoBanner}>{feedback.message}</div>
+      {error ? (
+        <div className="alert-banner alert-banner--danger">
+          <p className="alert-banner__title">
+            <AlertTriangle size={18} /> {error}
+          </p>
+        </div>
       ) : null}
 
-      <form style={styles.card} onSubmit={handleSubmit}>
-        <div style={styles.field}>
-          <label style={styles.label} htmlFor="tanggal">
-            Tanggal
-          </label>
+      {feedback ? (
+        feedback.tone === "success" ? (
+          <div className="alert-banner" style={{ borderColor: "var(--success)", background: "var(--success-surface)" }}>
+            <p className="alert-banner__title" style={{ color: "var(--success)" }}>
+              <CheckCircle2 size={18} /> {feedback.message}
+            </p>
+          </div>
+        ) : (
+          <div className="alert-banner alert-banner--warning">
+            <p className="alert-banner__title">
+              <CloudOff size={18} /> {feedback.message}
+            </p>
+          </div>
+        )
+      ) : null}
+
+      <form
+        onSubmit={handleSubmit}
+        className="form-stack"
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+          padding: "var(--space-3)",
+          margin: "0 auto",
+          width: "100%",
+        }}
+      >
+        <div className="form-field">
+          <label htmlFor="tanggal">Tanggal</label>
           <input
             id="tanggal"
             type="date"
             value={tanggal}
             onChange={(event) => setTanggal(event.target.value)}
-            style={styles.input}
             required
           />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label} htmlFor="keterangan">
-            Keterangan
-          </label>
+        <div className="form-field">
+          <label htmlFor="keterangan">Keterangan</label>
           <input
             id="keterangan"
             type="text"
             value={keterangan}
             onChange={(event) => setKeterangan(event.target.value)}
             placeholder="Contoh: Penerimaan dari Gudang Farmasi / Pemakaian Poli Umum"
-            style={styles.input}
             required
           />
         </div>
 
-        <div style={styles.row}>
-          <div style={styles.field}>
-            <label style={styles.label} htmlFor="jumlahMasuk">
+        <div style={{ display: "flex", gap: "var(--space-2)" }}>
+          <div className="form-field" style={{ flex: 1 }}>
+            <label htmlFor="jumlahMasuk">
               Jumlah Masuk{obat ? ` (${obat.satuan})` : ""}
             </label>
             <input
@@ -225,11 +213,10 @@ export default function TransaksiBaruPage({ params }: { params: { id: string } }
               value={jumlahMasuk}
               onChange={(event) => setJumlahMasuk(event.target.value)}
               placeholder="0"
-              style={styles.input}
             />
           </div>
-          <div style={styles.field}>
-            <label style={styles.label} htmlFor="jumlahKeluar">
+          <div className="form-field" style={{ flex: 1 }}>
+            <label htmlFor="jumlahKeluar">
               Jumlah Keluar{obat ? ` (${obat.satuan})` : ""}
             </label>
             <input
@@ -241,32 +228,32 @@ export default function TransaksiBaruPage({ params }: { params: { id: string } }
               value={jumlahKeluar}
               onChange={(event) => setJumlahKeluar(event.target.value)}
               placeholder="0"
-              style={styles.input}
             />
           </div>
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label} htmlFor="paraf">
-            Paraf Petugas
-          </label>
+        <div className="form-field">
+          <label htmlFor="paraf">Paraf Petugas</label>
           <input
             id="paraf"
             type="text"
             value={paraf}
             onChange={(event) => setParaf(event.target.value)}
             placeholder="Inisial petugas"
-            style={styles.input}
             required
           />
         </div>
 
-        <button type="submit" style={styles.primaryButton} disabled={submitting}>
-          {submitting ? "Menyimpan\u2026" : "Simpan Transaksi"}
+        <button type="submit" className="btn" style={{ width: "100%" }} disabled={submitting}>
+          <Save size={16} /> {submitting ? "Menyimpan\u2026" : "Simpan Transaksi"}
         </button>
 
-        <Link href={`/obat/${obatId}/kartu-stok`} style={styles.cancelLink}>
-          Batal, kembali ke Kartu Stok
+        <Link
+          href={`/obat/${obatId}/kartu-stok`}
+          className="btn btn--plain"
+          style={{ width: "100%" }}
+        >
+          <ArrowLeft size={16} /> Batal, kembali ke Kartu Stok
         </Link>
       </form>
     </div>

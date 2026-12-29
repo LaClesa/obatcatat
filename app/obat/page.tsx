@@ -1,5 +1,16 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  ClipboardList,
+  PackageSearch,
+  PlusCircle,
+  Search,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { listObat } from "../../src/lib/repositories/obat.repository";
 import { computeStockStatuses } from "../../src/lib/stock";
 import { env } from "../../src/lib/env";
@@ -12,91 +23,22 @@ function formatTanggal(iso: string): string {
   return `${day}/${month}/${year}`;
 }
 
-function statusBadge(status: StockStatus): { label: string; color: string; background: string; border: string } {
+function statusBadge(status: StockStatus): {
+  label: string;
+  tone: "danger" | "warning" | "success";
+  Icon: LucideIcon;
+} {
   if (status.kedaluwarsa) {
-    return { label: "Kedaluwarsa", color: "#B42318", background: "#FEE4E2", border: "#FDA29B" };
+    return { label: "Kedaluwarsa", tone: "danger", Icon: AlertTriangle };
   }
   if (status.stokKritis) {
-    return { label: "Stok Kritis", color: "#B54708", background: "#FFFAEB", border: "#FEC84B" };
+    return { label: "Stok Kritis", tone: "warning", Icon: AlertCircle };
   }
   if (status.hampirKedaluwarsa) {
-    return { label: "Hampir Kedaluwarsa", color: "#854D0E", background: "#FEFBE8", border: "#FDE272" };
+    return { label: "Hampir Kedaluwarsa", tone: "warning", Icon: Clock };
   }
-  return { label: "Aman", color: "#067647", background: "#ECFDF3", border: "#ABEFC6" };
+  return { label: "Aman", tone: "success", Icon: CheckCircle2 };
 }
-
-const styles: Record<string, CSSProperties> = {
-  page: { padding: "24px", maxWidth: "1100px", margin: "0 auto", width: "100%" },
-  headerRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    gap: "16px",
-    flexWrap: "wrap",
-    marginBottom: "16px",
-  },
-  title: { fontFamily: "var(--font-plus-jakarta-sans)", fontSize: "24px", fontWeight: 700, color: "#122534", margin: 0 },
-  subtitle: { fontFamily: "var(--font-noto-sans)", fontSize: "14px", color: "#4C6271", margin: "4px 0 0" },
-  searchForm: { display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap", alignItems: "center" },
-  input: {
-    padding: "10px 12px",
-    border: "1px solid #CFDAE1",
-    borderRadius: "4px",
-    fontFamily: "var(--font-noto-sans)",
-    fontSize: "14px",
-    color: "#122534",
-    minWidth: "240px",
-    background: "#FFFFFF",
-  },
-  primaryButton: {
-    background: "#1B4E78",
-    color: "#FFFFFF",
-    border: "none",
-    borderRadius: "4px",
-    padding: "10px 16px",
-    fontFamily: "var(--font-plus-jakarta-sans)",
-    fontWeight: 600,
-    fontSize: "14px",
-    cursor: "pointer",
-  },
-  resetLink: { color: "#4C6271", fontFamily: "var(--font-noto-sans)", fontSize: "14px", textDecoration: "underline" },
-  card: { background: "#FFFFFF", border: "1px solid #CFDAE1", borderRadius: "4px", overflow: "hidden" },
-  resultCount: { fontFamily: "var(--font-noto-sans)", fontSize: "13px", color: "#4C6271", margin: "0 0 12px" },
-  table: { width: "100%", borderCollapse: "collapse", fontFamily: "var(--font-noto-sans)", fontSize: "14px" },
-  th: {
-    textAlign: "left",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  thRight: {
-    textAlign: "right",
-    padding: "10px 12px",
-    borderBottom: "2px solid #CFDAE1",
-    color: "#4C6271",
-    fontWeight: 600,
-    fontSize: "12px",
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-  },
-  td: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534" },
-  tdRight: { padding: "10px 12px", borderBottom: "1px solid #CFDAE1", color: "#122534", textAlign: "right" },
-  mono: { fontFamily: "var(--font-jetbrains-mono)" },
-  emptyCell: { textAlign: "center", padding: "24px 12px", color: "#4C6271", fontFamily: "var(--font-noto-sans)" },
-  actionLink: { color: "#1B4E78", textDecoration: "underline", fontFamily: "var(--font-noto-sans)", fontSize: "13px" },
-  badge: {
-    display: "inline-block",
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "12px",
-    fontWeight: 600,
-    fontFamily: "var(--font-noto-sans)",
-  },
-};
 
 export default function ObatPage({
   searchParams,
@@ -112,57 +54,67 @@ export default function ObatPage({
   const statusByObatId = new Map(statuses.map((status) => [status.obatId, status]));
 
   return (
-    <div style={styles.page}>
-      <div style={styles.headerRow}>
-        <div>
-          <h1 style={styles.title}>Daftar Obat</h1>
-          <p style={styles.subtitle}>Data induk obat beserta status stok dan kedaluwarsa</p>
-        </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      <div>
+        <h1>Daftar Obat</h1>
+        <p style={{ color: "var(--muted)", fontSize: "var(--text-xs)", margin: "var(--space-1) 0 0" }}>
+          Data induk obat beserta status stok dan kedaluwarsa
+        </p>
       </div>
 
-      <form action="/obat" method="GET" style={styles.searchForm}>
-        <input
-          type="search"
-          name="search"
-          defaultValue={search ?? ""}
-          placeholder="Cari nama atau kode obat"
-          style={styles.input}
-        />
-        <button type="submit" style={styles.primaryButton}>
-          Cari
+      <form
+        action="/obat"
+        method="GET"
+        style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-end", flexWrap: "wrap" }}
+      >
+        <div className="form-field" style={{ flex: "1 1 240px", maxWidth: "360px" }}>
+          <label htmlFor="search">Cari Obat</label>
+          <input
+            id="search"
+            type="search"
+            name="search"
+            defaultValue={search ?? ""}
+            placeholder="Cari nama atau kode obat"
+          />
+        </div>
+        <button type="submit" className="btn">
+          <Search size={16} /> Cari
         </button>
         {search ? (
-          <Link href="/obat" style={styles.resetLink}>
-            Reset
+          <Link href="/obat" className="btn btn--plain">
+            <X size={16} /> Reset
           </Link>
         ) : null}
       </form>
 
-      <p style={styles.resultCount}>
+      <p style={{ color: "var(--muted)", fontSize: "var(--text-xs)", margin: 0 }}>
         {search
           ? `Menampilkan ${obatList.length} obat untuk pencarian "${search}"`
           : `Menampilkan ${obatList.length} obat`}
       </p>
 
-      <div style={styles.card}>
-        <table style={styles.table}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", overflow: "hidden" }}>
+        <table className="register-table">
           <thead>
             <tr>
-              <th style={styles.th}>Kode Obat</th>
-              <th style={styles.th}>Nama Obat</th>
-              <th style={styles.th}>Satuan</th>
-              <th style={styles.th}>Batch</th>
-              <th style={styles.th}>Kedaluwarsa</th>
-              <th style={styles.thRight}>Sisa Stok</th>
-              <th style={styles.th}>Status</th>
-              <th style={styles.th}>Aksi</th>
+              <th>Kode Obat</th>
+              <th>Nama Obat</th>
+              <th>Satuan</th>
+              <th>Batch</th>
+              <th>Kedaluwarsa</th>
+              <th style={{ textAlign: "right" }}>Sisa Stok</th>
+              <th>Status</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {obatList.length === 0 ? (
               <tr>
-                <td colSpan={8} style={styles.emptyCell}>
-                  {search ? "Tidak ada obat yang cocok dengan pencarian." : "Belum ada data obat."}
+                <td colSpan={8} style={{ textAlign: "center", padding: "var(--space-4) var(--space-2)", color: "var(--muted)" }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-1)" }}>
+                    <PackageSearch size={32} />
+                    <span>{search ? "Tidak ada obat yang cocok dengan pencarian." : "Belum ada data obat."}</span>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -171,33 +123,34 @@ export default function ObatPage({
                 const badge = status ? statusBadge(status) : null;
                 return (
                   <tr key={obat.id}>
-                    <td style={{ ...styles.td, ...styles.mono }}>{obat.kodeObat}</td>
-                    <td style={styles.td}>{obat.namaObat}</td>
-                    <td style={styles.td}>{obat.satuan}</td>
-                    <td style={{ ...styles.td, ...styles.mono }}>{obat.batch}</td>
-                    <td style={{ ...styles.td, ...styles.mono }}>{formatTanggal(obat.tanggalKedaluwarsa)}</td>
-                    <td style={{ ...styles.tdRight, ...styles.mono }}>{obat.sisaStok}</td>
-                    <td style={styles.td}>
+                    <td className="mono">{obat.kodeObat}</td>
+                    <td>{obat.namaObat}</td>
+                    <td>{obat.satuan}</td>
+                    <td className="mono">{obat.batch}</td>
+                    <td className="mono">{formatTanggal(obat.tanggalKedaluwarsa)}</td>
+                    <td className="figure" style={{ textAlign: "right", fontWeight: 700 }}>
+                      {obat.sisaStok} <span style={{ color: "var(--muted)", fontWeight: 400 }}>{obat.satuan}</span>
+                    </td>
+                    <td>
                       {badge ? (
-                        <span
-                          style={{
-                            ...styles.badge,
-                            color: badge.color,
-                            background: badge.background,
-                            border: `1px solid ${badge.border}`,
-                          }}
-                        >
-                          {badge.label}
+                        <span className={`status-pill status-pill--${badge.tone}`}>
+                          <badge.Icon size={14} /> {badge.label}
                         </span>
                       ) : null}
                     </td>
-                    <td style={styles.td}>
-                      <Link href={`/obat/${obat.id}/kartu-stok`} style={styles.actionLink}>
-                        Kartu Stok
+                    <td>
+                      <Link
+                        href={`/obat/${obat.id}/kartu-stok`}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-1)", color: "var(--accent)" }}
+                      >
+                        <ClipboardList size={14} /> Kartu Stok
                       </Link>
                       {" \u00b7 "}
-                      <Link href={`/obat/${obat.id}/transaksi/baru`} style={styles.actionLink}>
-                        Catat Transaksi
+                      <Link
+                        href={`/obat/${obat.id}/transaksi/baru`}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-1)", color: "var(--accent)" }}
+                      >
+                        <PlusCircle size={14} /> Catat Transaksi
                       </Link>
                     </td>
                   </tr>

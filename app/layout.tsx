@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Noto_Sans, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import AppShell from "./components/shell/AppShell";
+import { seedDemoData } from "../src/lib/demo-data";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -32,6 +33,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#1B4E78",
 };
+
+try {
+  seedDemoData();
+} catch (error) {
+  console.error("Gagal memuat data contoh", error);
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
