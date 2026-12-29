@@ -276,18 +276,21 @@ textarea {
 
 .alert-banner {
   border: 1px solid var(--border);
-  border-left: 4px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-3);
   background: var(--surface);
+  box-shadow: var(--elevation, none);
 }
 
+/* Status as a tinted panel with a full border in the status colour. */
 .alert-banner--danger {
-  border-left-color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
 }
 
 .alert-banner--warning {
-  border-left-color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 7%, var(--surface));
 }
 
 .alert-banner__title {
