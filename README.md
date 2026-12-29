@@ -1,5 +1,7 @@
 # obatcatat
 
+![obatcatat](docs/screenshot.png)
+
 Pencatatan kartu stok dan LPLPO digital untuk apotek puskesmas.
 
 ## Masalah
@@ -21,7 +23,7 @@ Tampilan menggunakan palet biru klinis resmi (merujuk konvensi platform kesehata
 
 ### Prasyarat
 
-- Node.js >= 18.18.0
+- Node.js >= 22
 
 ### Instalasi
 
